@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Airshow Parking 2027 - Prywatny Parking VIP</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
-<!-- NOWOŚĆ: Skrypt EmailJS -->
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 /* --- GŁÓWNE STYLE (DESKTOP) --- */
@@ -13,6 +12,7 @@
 :root{--sky:#0a0e1a;--sky2:#0d1b3e;--accent:#ff4500;--accent2:#ff8c00;--gold:#ffd700;--text:#e8eaf0;--card:#0f1729;--card2:#131c35;--error:#ff4d4d;}
 html{scroll-behavior:smooth}
 body{background:var(--sky);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;cursor:none}
+body.modal-open { overflow: hidden; } /* Blokada przewijania tła */
 .custom-cursor{position:fixed;width:20px;height:20px;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
 .cursor-plane{font-size:18px;transform:rotate(45deg);transition:transform 0.1s}
 #stars-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
@@ -145,7 +145,7 @@ footer::before{content:'✈';position:absolute;font-size:25rem;color:rgba(255,69
 .footer-logo{font-family:'Bebas Neue',sans-serif;font-size:3rem;background:linear-gradient(180deg,var(--gold),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:5px}
 .footer-info{font-size:0.8rem;color:rgba(255,255,255,0.4);margin-top:1rem;letter-spacing:2px}
 .footer-links{display:flex;justify-content:center;gap:2rem;margin-top:1.5rem;flex-wrap:wrap}
-.footer-links a{color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.75rem;letter-spacing:2px;transition:color 0.3s}
+.footer-links a{color:rgba(255,255,255,0.4);text-decoration:none;font-size:0.75rem;letter-spacing:2px;transition:color 0.3s; cursor: pointer;} /* Zmieniono kursor */
 .footer-links a:hover{color:var(--accent)}
 .footer-copy{color:rgba(255,255,255,0.2);font-size:0.7rem;margin-top:2rem;letter-spacing:2px}
 .notif{position:fixed;top:80px;right:20px;background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--accent);padding:1rem 1.5rem;z-index:1000;transform:translateX(calc(100% + 30px));transition:transform 0.4s;max-width:calc(100% - 40px);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
@@ -157,6 +157,118 @@ footer::before{content:'✈';position:absolute;font-size:25rem;color:rgba(255,69
 .tickets-dot{width:8px;height:8px;background:var(--accent);border-radius:50%;animation:blink 1s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
 .tickets-text{font-family:'Orbitron',sans-serif;font-size:0.65rem;letter-spacing:2px;color:var(--accent)}
+
+/* --- NOWOŚĆ: Style dla okien modalnych (FAQ, Regulamin, etc.) --- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 14, 26, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+.modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+.modal-container {
+    background: var(--card2);
+    border: 1px solid rgba(255, 69, 0, 0.3);
+    border-radius: 4px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    transform: scale(0.95);
+    transition: transform 0.3s ease;
+}
+.modal-overlay.show .modal-container {
+    transform: scale(1);
+}
+.modal-close-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 2rem;
+    cursor: pointer;
+    line-height: 1;
+    transition: transform 0.2s;
+}
+.modal-close-btn:hover {
+    transform: scale(1.1);
+}
+.modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+    letter-spacing: 3px;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 0.5rem;
+}
+.modal-content p, .modal-content li {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 1rem;
+}
+.modal-content ul {
+    list-style-position: inside;
+    padding-left: 0.5rem;
+}
+.modal-content h3 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--accent2);
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+/* Style dla FAQ */
+.faq-item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1rem 0;
+}
+.faq-question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text);
+}
+.faq-question::after {
+    content: '+';
+    font-size: 1.5rem;
+    color: var(--accent);
+    transition: transform 0.3s;
+}
+.faq-item.open .faq-question::after {
+    transform: rotate(45deg);
+}
+.faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    padding-right: 1rem; /* Zapobiega przycinaniu tekstu */
+}
+.faq-answer p {
+    padding-top: 1rem;
+    font-size: 0.9rem;
+}
+.faq-item.open .faq-answer {
+    max-height: 200px; /* Wystarczająco duża wartość */
+}
 
 @media (max-width: 992px) {
   #planes, #parking, #schedule, #reservation { padding: 4rem 1.5rem; }
@@ -177,6 +289,8 @@ footer::before{content:'✈';position:absolute;font-size:25rem;color:rgba(255,69
   #planes, #parking, #schedule, #reservation { padding: 3rem 1rem; }
   .form-wrap { padding: 1.5rem; }
   footer { padding: 2rem 1rem; }
+  .modal-container { padding: 2.5rem 1.5rem 1.5rem; }
+  .modal-title { font-size: 2rem; }
 }
 @media (max-width: 600px) {
   .form-row {grid-template-columns: 1fr;}
@@ -281,12 +395,131 @@ footer::before{content:'✈';position:absolute;font-size:25rem;color:rgba(255,69
 
 <footer>
   <div class="footer-logo">✈ AIRSHOW PARKING 2027</div><div class="footer-info">28–29 SIERPNIA 2027 • ul. Skrzydlata 5, 26-600 Radom<br>Prywatny, strzeżony parking na czas trwania pokazów</div>
-  <div class="footer-links"><a href="#">Regulamin Parkingu</a><a href="#">Polityka Prywatności</a><a href="#">Kontakt</a><a href="#">FAQ</a></div>
+  <div class="footer-links">
+    <!-- NOWOŚĆ: Dodane atrybuty data-modal do otwierania okien -->
+    <a data-modal="modal-terms">Regulamin</a>
+    <a data-modal="modal-privacy">Polityka prywatności</a>
+    <a href="mailto:pawlakoskar558@gmail.com">Kontakt</a>
+    <a data-modal="modal-faq">FAQ</a>
+  </div>
   <div class="footer-copy">© 2027 Airshow Parking Prywatny · Wszelkie prawa zastrzeżone · Niezależny operator</div>
 </footer>
 
+
+<!-- NOWOŚĆ: Okna modalne -->
+<div id="modal-terms" class="modal-overlay">
+    <div class="modal-container">
+        <button class="modal-close-btn">&times;</button>
+        <h2 class="modal-title">Regulamin Parkingu</h2>
+        <div class="modal-content">
+            <h3>§1 Postanowienia ogólne</h3>
+            <p>1. Niniejszy regulamin określa zasady korzystania z prywatnego parkingu "Airshow Parking 2027", zlokalizowanego przy ul. Skrzydlatej 5 w Radomiu, w dniach 28-29 sierpnia 2027 r.</p>
+            <p>2. Wjazd na teren parkingu jest równoznaczny z akceptacją wszystkich postanowień niniejszego regulaminu.</p>
+            <p>3. Parking jest płatny, niestrzeżony, monitorowany. Operator nie ponosi odpowiedzialności za szkody wyrządzone przez osoby trzecie ani za rzeczy pozostawione w pojeździe.</p>
+            <h3>§2 Zasady rezerwacji i płatności</h3>
+            <p>1. Rezerwacji miejsca parkingowego dokonuje się poprzez formularz na stronie internetowej.</p>
+            <p>2. Rezerwacja jest gwarantowana po otrzymaniu e-mailowego potwierdzenia.</p>
+            <p>3. Płatność za rezerwację jest symulowana. Wjazd na parking odbywa się na podstawie numeru rejestracyjnego pojazdu podanego w formularzu.</p>
+            <h3>§3 Zasady porządkowe</h3>
+            <p>1. Na terenie parkingu obowiązuje ograniczenie prędkości do 5 km/h oraz przepisy Kodeksu Drogowego.</p>
+            <p>2. Pojazd należy zaparkować w wyznaczonym przez obsługę miejscu.</p>
+            <p>3. Zabrania się mycia pojazdów, napraw, wymiany płynów oraz zachowań stwarzających zagrożenie dla innych użytkowników.</p>
+        </div>
+    </div>
+</div>
+
+<div id="modal-privacy" class="modal-overlay">
+    <div class="modal-container">
+        <button class="modal-close-btn">&times;</button>
+        <h2 class="modal-title">Polityka Prywatności</h2>
+        <div class="modal-content">
+            <h3>1. Administrator Danych</h3>
+            <p>Administratorem Twoich danych osobowych jest "Airshow Parking 2027" (dalej jako Operator).</p>
+            <h3>2. Jakie dane przetwarzamy?</h3>
+            <p>Przetwarzamy dane podane przez Ciebie w formularzu rezerwacyjnym: imię i nazwisko, adres e-mail, numer telefonu oraz numer rejestracyjny pojazdu.</p>
+            <h3>3. W jakim celu przetwarzamy dane?</h3>
+            <p>Twoje dane są przetwarzane wyłącznie w celu:
+                <ul>
+                    <li>Realizacji usługi rezerwacji miejsca parkingowego.</li>
+                    <li>Wysłania potwierdzenia rezerwacji na podany adres e-mail.</li>
+                    <li>Umożliwienia kontaktu w sprawach związanych z rezerwacją.</li>
+                </ul>
+            </p>
+            <h3>4. Przechowywanie danych</h3>
+            <p>Dane z rezerwacji są przechowywane w pamięci lokalnej Twojej przeglądarki (`localStorage`) oraz przesyłane do systemu rezerwacyjnego w celu realizacji usługi. Dane nie są udostępniane podmiotom trzecim w celach marketingowych. Dane zostaną usunięte po zakończeniu wydarzenia Airshow Radom 2027.</p>
+        </div>
+    </div>
+</div>
+
+<div id="modal-faq" class="modal-overlay">
+    <div class="modal-container">
+        <button class="modal-close-btn">&times;</button>
+        <h2 class="modal-title">FAQ - Pytania i Odpowiedzi</h2>
+        <div class="modal-content">
+            <div class="faq-item">
+                <div class="faq-question">Czy parking jest strzeżony?</div>
+                <div class="faq-answer">
+                    <p>Parking jest monitorowany i dozorowany przez obsługę przez cały czas jego funkcjonowania. Nie jest to jednak parking strzeżony w rozumieniu prawa cywilnego. Zalecamy nie pozostawiać cennych przedmiotów w pojeździe.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Czy muszę drukować potwierdzenie rezerwacji?</div>
+                <div class="faq-answer">
+                    <p>Nie ma takiej potrzeby. Weryfikacja przy wjeździe odbywa się na podstawie numeru rejestracyjnego podanego w formularzu. Wystarczy, że go podasz obsłudze.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">O której godzinie parking jest otwierany i zamykany?</div>
+                <div class="faq-answer">
+                    <p>W dniach 28-29 sierpnia 2027 r. parking jest czynny od godziny 7:00. Ostatni wyjazd możliwy jest do godziny 23:00. W przypadku rezerwacji weekendowej, pojazd może pozostać na parkingu na noc.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Co jeśli zmienię samochód i będę miał inny numer rejestracyjny?</div>
+                <div class="faq-answer">
+                    <p>Prosimy o jak najszybszy kontakt mailowy (adres w stopce strony) w celu aktualizacji danych. W dniu imprezy zmiana może być utrudniona.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+  // --- NOWOŚĆ: Logika dla okien modalnych (FAQ, etc.) ---
+  const modalTriggers = document.querySelectorAll('[data-modal]');
+  
+  modalTriggers.forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      const modalId = trigger.getAttribute('data-modal');
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.add('show');
+        document.body.classList.add('modal-open');
+      }
+    });
+  });
+
+  document.querySelectorAll('.modal-overlay').forEach(modal => {
+    modal.addEventListener('click', (e) => {
+      // Zamykanie po kliknięciu tła lub przycisku "X"
+      if (e.target.classList.contains('modal-overlay') || e.target.classList.contains('modal-close-btn')) {
+        modal.classList.remove('show');
+        document.body.classList.remove('modal-open');
+      }
+    });
+  });
+
+  // Logika dla rozwijanych pytań w FAQ
+  document.querySelectorAll('.faq-question').forEach(question => {
+    question.addEventListener('click', () => {
+      question.parentElement.classList.toggle('open');
+    });
+  });
+
+
+  // --- Istniejący kod strony ---
   const mobileNavToggle = document.querySelector('.mobile-nav-toggle');
   const navLinks = document.querySelector('.nav-links');
   mobileNavToggle.addEventListener('click', () => {
@@ -294,7 +527,7 @@ document.addEventListener('DOMContentLoaded', () => {
     mobileNavToggle.setAttribute('aria-expanded', document.body.classList.contains('nav-open'));
   });
   navLinks.addEventListener('click', (e) => {
-    if (e.target.tagName === 'A') {
+    if (e.target.tagName === 'A' && e.target.hasAttribute('href') && e.target.getAttribute('href').startsWith('#')) {
       document.body.classList.remove('nav-open');
       mobileNavToggle.setAttribute('aria-expanded', 'false');
     }
@@ -310,7 +543,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const formInputs = {name: document.getElementById('f-name'), email: document.getElementById('f-email'), plate: document.getElementById('f-plate'), phone: document.getElementById('f-phone'), type: document.getElementById('f-type'), day: document.getElementById('f-day'), total: document.getElementById('f-total'), submitBtn: document.getElementById('form-submit-btn'),};
   const successMsgEl = document.getElementById('success-msg');
   
-  // --- INICJALIZACJA EMAILJS Z TWOIMI KLUCZAMI ---
   (function() {
       emailjs.init({ publicKey: "f5ImtBWZ-18ltREA0" });
   })();
@@ -374,14 +606,13 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const templateParams = { name: formInputs.name.value.trim(), email: formInputs.email.value.trim(), phone: formInputs.phone.value.trim(), plate: formInputs.plate.value.toUpperCase().trim(), type: formInputs.type.options[formInputs.type.selectedIndex].text, price: formInputs.type.value, day: formInputs.day.value, };
     
-    // --- TWOJE KLUCZE WSTAWIONE PONIŻEJ ---
     const serviceID = 'service_gdhtenn';
     const clientTemplateID = 'template_uww7lyp';
     const adminTemplateID = 'template_z8hnivs';
 
     emailjs.send(serviceID, clientTemplateID, templateParams).then(res => {
         console.log('SUCCESS! Email sent to client.', res.status, res.text);
-        emailjs.send(serviceID, adminTemplateID, templateParams); // Wyślij e-mail do siebie
+        emailjs.send(serviceID, adminTemplateID, templateParams);
         
         const reservation = { ...templateParams, id: Date.now(), date: new Date().toISOString() };
         const allReservations = JSON.parse(localStorage.getItem(RESERVATIONS_KEY) || '[]');
